@@ -1,0 +1,81 @@
+# The Python post-processing only keeps the findings in repositories whose nginx configuration turns on HTTP/2, HTTP/3,
+# a resolver with a variable proxy_pass server name or the mail proxy (see test_nginx2root.py)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  template:
+    spec:
+      containers:
+        - name: web
+          # {must_match}
+          image: nginx:1.27.0-alpine
+        - name: unprivileged
+          # {must_match}
+          image: "nginxinc/nginx-unprivileged:1.31.7"
+        - name: mirror
+          # {must_match}
+          image: docker.io/library/nginx:1.29@sha256:aaaabbbbccccdddd
+        - name: fixed
+          # {must_not_match}
+          image: nginx:1.30.8-alpine
+        - name: fixed-mainline
+          # {must_not_match}
+          image: nginx:1.31.10
+        - name: moving
+          # {must_not_match}
+          image: nginx:stable-alpine
+        - name: moving-minor
+          # {must_not_match}
+          image: nginx:1.31
+        - name: templated
+          # {must_not_match}
+          image: "nginx:{{ .Values.nginxVersion }}"
+        - name: other
+          # {must_not_match}
+          image: nginx/nginx-ingress:3.7.0
+          # image: nginx:1.27.0
+---
+# Docker Compose
+services:
+  proxy:
+    # {must_match}
+    image: nginx:1.26.3
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+  api:
+    # {must_not_match}
+    image: node:20.19.0
+---
+# Helm values
+image:
+  # {must_match}
+  repository: nginx
+  tag: "1.25.5-alpine"
+  pullPolicy: IfNotPresent
+sidecar:
+  image:
+    # {must_match}
+    tag: 1.28.0
+    repository: bitnami/nginx
+fixedImage:
+  # {must_not_match}
+  repository: nginx
+  tag: 1.30.7
+otherImage:
+  # {must_not_match}
+  repository: redis
+  tag: 1.27.0
+---
+# kustomization.yaml
+images:
+  # {must_match}
+  - name: nginx
+    newTag: 1.27.4
+  # {must_not_match}
+  - name: nginx
+    newTag: 1.31.9
+  # {must_not_match}
+  - name: my-app
+    newTag: 1.27.4
