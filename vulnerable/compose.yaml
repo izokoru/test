@@ -1,0 +1,12 @@
+# Scan-only image references: do not launch.
+# Given older runtimes, when scanned, then report the annotated IDs.
+services:
+  system:
+    # Expected: 001756.
+    image: debian:bookworm-slim
+  java:
+    # Expected: 001761.
+    image: eclipse-temurin:26-jre
+  node:
+    # Expected: 001766.
+    image: node:24.4.0-alpine
