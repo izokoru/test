@@ -1,0 +1,106 @@
+# The Python post-processing only keeps the stages whose nginx configuration turns on HTTP/2, HTTP/3, a resolver with a
+# variable proxy_pass server name or the mail proxy (see test_nginx2root.py)
+
+# Vulnerable releases, from any registry, with any variant suffix or digest
+# {must_match}
+FROM nginx:1.27.0
+# {must_match}
+FROM nginx:1.9.5
+# {must_match}
+FROM nginx:1.30.6-alpine
+# {must_match}
+FROM nginx:1.31.8-alpine3.22-perl AS web
+# {must_match}
+FROM --platform=linux/amd64 docker.io/library/nginx:1.25.3-bookworm
+# {must_match}
+FROM --platform linux/arm64 public.ecr.aws/nginx/nginx:1.29.8-alpine-slim@sha256:aaaabbbbccccdddd
+# {must_match}
+from my-registry.example.com:5000/mirror/nginx:1.22.1-otel
+# {must_match}
+FROM nginxinc/nginx-unprivileged:1.31.7-alpine
+# {must_match}
+FROM ghcr.io/nginxinc/nginx-unprivileged:1.30.6
+
+# Minor tags of older branches stay on their last release
+# {must_match}
+FROM nginx:1.29
+# {must_match}
+FROM nginx:1.24-alpine
+# {must_match}
+FROM nginx:1.9
+
+# Fixed releases
+# {must_not_match}
+FROM nginx:1.30.7
+# {must_not_match}
+FROM nginx:1.30.8-alpine
+# {must_not_match}
+FROM nginx:1.31.9
+# {must_not_match}
+FROM nginx:1.31.10-alpine-slim
+# {must_not_match}
+FROM nginxinc/nginx-unprivileged:1.31.9-alpine
+
+# Releases before HTTP/2 support
+# {must_not_match}
+FROM nginx:1.9.4
+# {must_not_match}
+FROM nginx:1.8.1
+# {must_not_match}
+FROM nginx:1.8
+
+# Moving tags and build arguments do not give a version
+# {must_not_match}
+FROM nginx:latest
+# {must_not_match}
+FROM nginx:stable-alpine
+# {must_not_match}
+FROM nginx:mainline
+# {must_not_match}
+FROM nginx:1.30
+# {must_not_match}
+FROM nginx:1.31-alpine
+# {must_not_match}
+FROM nginx:1
+# {must_not_match}
+FROM nginx
+# {must_not_match}
+FROM nginx:${NGINX_VERSION}
+# {must_not_match}
+FROM nginx@sha256:aaaabbbbccccdddd
+
+# Other images
+# {must_not_match}
+FROM nginx/nginx-ingress:3.7.0
+# {must_not_match}
+FROM openresty/openresty:1.27.1.2-alpine
+# {must_not_match}
+FROM mynginx:1.27.0
+# {must_not_match}
+FROM node:20.19.0
+# FROM nginx:1.27.0
+
+# nginx source archives
+FROM alpine:3.22 AS build
+# {must_match}
+RUN wget https://nginx.org/download/nginx-1.26.2.tar.gz && tar xzf nginx-1.26.2.tar.gz
+# {must_not_match}
+RUN wget https://nginx.org/download/nginx-1.30.8.tar.gz
+# {must_not_match}
+RUN wget https://nginx.org/download/nginx-1.9.4.tar.gz
+# RUN wget https://nginx.org/download/nginx-1.26.2.tar.gz
+
+FROM debian:trixie-slim AS source
+# {must_match}
+ENV NGINX_VERSION=1.28.0
+RUN curl -fsSLO "https://nginx.org/download/nginx-${NGINX_VERSION}.tar.gz"
+
+FROM debian:trixie-slim AS fixed-source
+# {must_not_match}
+ARG NGINX_VERSION=1.30.8
+RUN curl -fsSLO "https://nginx.org/download/nginx-${NGINX_VERSION}.tar.gz"
+
+FROM debian:trixie-slim AS packages
+# {must_not_match}
+ENV NGINX_VERSION 1.28.0
+RUN apt-get update && apt-get install -y nginx

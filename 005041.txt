@@ -1,0 +1,24 @@
+// build.gradle
+jib {
+    // {must_match}
+    from {
+        image = 'eclipse-temurin:17.0.10_7-jre'
+    }
+    to {
+        image = 'registry.example.com/my-app'
+    }
+}
+
+// build.gradle.kts
+jib {
+    // {must_not_match}
+    from {
+        image = "container-registry.oracle.com/java/jdk:21.0.13.1"
+    }
+}
+
+// {must_match}
+jib.from.image = "amazoncorretto:21.0.13.0.11"
+
+// {must_not_match}
+jib.from.image = "eclipse-temurin:21-jre"

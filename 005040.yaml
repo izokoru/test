@@ -1,0 +1,56 @@
+# GitHub Actions setup-java
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          # {must_match}
+          java-version: '21.0.2'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: oracle
+          # {must_not_match}
+          java-version: '21.0.13.1'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          # {must_not_match}
+          java-version: '21'
+
+# Bitbucket Pipelines
+# {must_match}
+image: eclipse-temurin:17.0.10_7-jdk
+pipelines:
+  default:
+    - step:
+        # {must_match}
+        image: amazoncorretto:21.0.12
+        script:
+          - ./gradlew build
+    - step:
+        # {must_not_match}
+        image: container-registry.oracle.com/java/jdk:21.0.13.1
+        script:
+          - ./gradlew build
+
+# GitLab CI
+build:
+  image:
+    # {must_match}
+    name: azul/zulu-openjdk:21.0.2
+  script:
+    - ./gradlew build
+
+# CircleCI
+build-circleci:
+  docker:
+    # {must_match}
+    - image: cimg/openjdk:21.0.2
+    # {must_not_match}
+    - image: cimg/openjdk:21.0
+    # {must_not_match}
+    - image: cimg/openjdk:21.0.13
+    # {must_not_match}
+    - image: cimg/node:21.0.2
