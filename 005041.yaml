@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-app
+spec:
+  template:
+    spec:
+      containers:
+        - name: my-app
+          # {must_match}
+          image: eclipse-temurin:21.0.2_13-jre
+        - name: sidecar
+          # {must_match}
+          image: "amazoncorretto:17.0.10.7.1"
+        - name: moving-update-tag
+          # {must_not_match}
+          image: amazoncorretto:21.0.13-al2023
+        - name: fixed
+          # {must_not_match}
+          image: container-registry.oracle.com/java/jdk:21.0.13.1
+        - name: moving
+          # {must_not_match}
+          image: eclipse-temurin:21-jre
+---
+# Docker Compose
+services:
+  api:
+    # {must_match}
+    image: azul/zulu-openjdk:17.0.10
+  web:
+    # {must_not_match}
+    image: nginx:1.27.0

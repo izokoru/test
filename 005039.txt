@@ -1,0 +1,236 @@
+# Update releases before the last affected one, in any distribution
+# {must_match}
+FROM container-registry.oracle.com/java/jdk:21.0.12
+# {must_match}
+FROM container-registry.oracle.com/java/jdk:17.0.20-oraclelinux9 AS build
+# {must_match}
+FROM --platform=linux/amd64 eclipse-temurin:25.0.4_7-jre
+# {must_match}
+from amazoncorretto:17.0.6
+# {must_match}
+FROM amazoncorretto:21.0.12-al2023
+# {must_match}
+FROM azul/zulu-openjdk-alpine:17.0.10
+# {must_match}
+FROM openjdk:21.0.1-jdk-slim@sha256:aaaabbbbccccdddd
+# {must_match}
+FROM container-registry.oracle.com/graalvm/jdk:21.0.12
+# {must_match}
+FROM ghcr.io/graalvm/native-image-community:25.0.2-ol9
+# {must_match}
+FROM --platform linux/arm64 my-registry.example.com:5000/mirror/eclipse-temurin:21.0.1_12-jdk AS runtime
+
+# Builds of the last affected update release
+# {must_match}
+FROM eclipse-temurin:21.0.13_9-jdk-alpine
+# {must_match}
+FROM eclipse-temurin:17.0.21_9-jre
+# {must_match}
+FROM docker.io/library/eclipse-temurin:27.0.1.0.2_1-jdk
+# {must_match}
+FROM azul/zulu-openjdk:21.0.13.0.3-21.54-jre
+# {must_match}
+FROM amazoncorretto:25.0.5.0.10
+
+# Fixed releases and later update releases
+# {must_not_match}
+FROM container-registry.oracle.com/java/jdk:21.0.13.1
+# {must_not_match}
+FROM container-registry.oracle.com/java/jdk:17.0.21.1-oraclelinux9
+# {must_not_match}
+FROM amazoncorretto:21.0.13.1.2
+# {must_not_match}
+FROM eclipse-temurin:21.0.13.1_1-jdk
+# {must_not_match}
+FROM eclipse-temurin:21.0.14_7-jdk
+
+# Tags of the last affected update without a build are re-pushed with newer builds, which can include the fix
+# {must_not_match}
+FROM amazoncorretto:21.0.13-al2023
+# {must_not_match}
+FROM container-registry.oracle.com/java/jdk:25.0.5
+
+# Java 8, Java 11 and Java 17 before 17.0.6 are not affected by Java4Shell
+# {must_not_match}
+FROM amazoncorretto:8u472
+# {must_not_match}
+FROM container-registry.oracle.com/java/jdk:11.0.33
+# {must_not_match}
+FROM eclipse-temurin:17.0.5_8-jdk
+
+# Moving tags do not pin a release
+# {must_not_match}
+FROM eclipse-temurin:21-jdk
+# {must_not_match}
+FROM openjdk:17
+
+# Other images
+# {must_not_match}
+FROM myopenjdk:17.0.1
+# {must_not_match}
+FROM python:3.12.0
+
+# OpenJDK packages installed on a Debian release without the fix
+FROM python:3.15-slim-trixie AS build-env
+ENV DEBIAN_FRONTEND noninteractive
+RUN apt-get -y update && \
+    apt-get -y --no-install-recommends install \
+    git \
+    # {must_match}
+    openjdk-21-jre-headless \
+    # {must_match}
+    openjdk-21-jdk \
+    && \
+    apt-get clean
+FROM debian:13-slim
+# {must_match}
+RUN apt-get install -y openjdk-25-jre-headless:amd64
+FROM debian:bookworm-20261110
+# {must_match}
+RUN apt-get install -y --no-install-recommends openjdk-17-jdk-headless && rm -rf /var/lib/apt/lists/*
+FROM buildpack-deps:forky-scm
+# {must_match}
+RUN apt install -y openjdk-21-jre
+
+# Pinned vulnerable OpenJDK packages, on any base image
+FROM ubuntu:24.04
+# {must_match}
+RUN apt-get install -y openjdk-21-jdk=21.0.13+9-1~deb13u2
+FROM debian:sid
+# {must_match}
+RUN apt-get install -y "openjdk-21-jre-headless=21.0.12.1+1-1~deb13u1"
+
+# OpenJDK packages with the fix, or not affected by Java4Shell
+FROM debian:sid
+# {must_not_match}
+RUN apt-get install -y openjdk-21-jdk
+FROM debian:trixie
+# {must_not_match}
+RUN apt-get install -y openjdk-21-jdk=21.0.13.1+2-1
+FROM debian:bookworm
+# {must_not_match}
+RUN apt-get install -y openjdk-17-jdk=17.0.5+8-1~deb12u1
+FROM debian:trixie
+# {must_not_match}
+RUN apt-get install -y openjdk-17-jdk openjdk-21-doc
+FROM debian:12
+# {must_not_match}
+RUN apt-get install -y openjdk-21-jdk
+
+# The previous stage based on a Debian release without the fix does not apply to the next stage
+FROM debian:trixie AS builder
+RUN make
+FROM debian:sid
+# {must_not_match}
+RUN apt-get install -y openjdk-21-jdk
+
+# OpenJDK packages installed on an Ubuntu release without the fix
+FROM ubuntu:24.04
+# {must_match}
+RUN apt-get update && apt-get install -y --no-install-recommends openjdk-21-jre-headless
+FROM ubuntu:jammy-20261104
+# {must_match}
+RUN apt-get install -y openjdk-17-jdk
+FROM eclipse-temurin:21-jdk-noble
+# {must_match}
+RUN apt-get install -y openjdk-25-jdk-headless
+FROM ubuntu:20.04
+# {must_match}
+RUN apt-get install -y openjdk-21-crac-jre-headless
+FROM ubuntu:26.10
+# {must_match}
+RUN apt-get install -y openjdk-27-jdk
+# {must_not_match}
+FROM ubuntu:20.04
+RUN apt-get install -y openjdk-25-jdk openjdk-11-jdk
+# Pinned vulnerable Ubuntu package
+FROM ubuntu:24.04
+# {must_match}
+RUN apt-get install -y openjdk-21-jdk-headless=21.0.13+9~us1-0ubuntu1~24.04.1
+
+# OpenJDK packages installed on a RHEL release without the fix
+FROM registry.access.redhat.com/ubi9/ubi-minimal:9.6
+# {must_match}
+RUN microdnf install -y java-21-openjdk-headless && microdnf clean all
+FROM redhat/ubi8
+# {must_match}
+RUN yum install -y java-17-openjdk-devel
+FROM rockylinux/rockylinux:9.5
+# {must_match}
+RUN dnf install -y java-25-openjdk
+FROM almalinux:10-minimal
+# {must_match}
+RUN microdnf install -y java-21-openjdk-headless
+FROM quay.io/centos/centos:stream9
+# {must_match}
+RUN dnf install -y java-17-openjdk
+# Pinned vulnerable RHEL package, on any base image
+FROM fedora:43
+# {must_match}
+RUN dnf install -y java-21-openjdk-headless-21.0.13.0.11-1.el9
+# Fixed or not affected RHEL packages
+FROM registry.access.redhat.com/ubi9/ubi
+# {must_not_match}
+RUN dnf install -y java-11-openjdk java-21-openjdk-headless-21.0.13.1.2-1.el9
+FROM almalinux:10
+# {must_not_match}
+RUN dnf install -y java-17-openjdk
+
+# OpenJDK packages installed on an Alpine release without the fix
+FROM alpine:3.23
+# {must_match}
+RUN apk add --no-cache openjdk21-jre-headless
+FROM python:3.15-alpine3.22
+# {must_match}
+RUN apk add --no-cache openjdk17
+FROM docker.io/library/alpine:3.20.3
+# {must_match}
+RUN apk add openjdk21-jdk
+# Pinned vulnerable Alpine package, on any base image
+FROM alpine:3.24
+# {must_match}
+RUN apk add --no-cache openjdk21-jre=21.0.13_p9-r0
+# Alpine releases with the fix, moving tags, and packages without a JVM
+FROM alpine:3.24
+# {must_not_match}
+RUN apk add --no-cache openjdk21-jre openjdk25=25.0.5.1_p2-r0
+FROM alpine:edge
+# {must_not_match}
+RUN apk add openjdk21-jdk
+FROM python:3.15-alpine
+# {must_not_match}
+RUN apk add openjdk21-jre
+FROM alpine:3.23
+# {must_not_match}
+RUN apk add openjdk21-doc openjdk11-jre
+# Package names in comments
+FROM debian:trixie
+# {must_not_match}
+# Installs openjdk-21-jdk in the next stage
+
+# Stages that disable the vulnerable Base64 intrinsic
+FROM python:3.15-slim-trixie
+ENV JAVA_TOOL_OPTIONS="-XX:-UseBASE64Intrinsics"
+# {must_not_match}
+RUN apt-get install -y openjdk-21-jre-headless
+FROM debian:trixie
+# {must_not_match}
+RUN apt-get install -y openjdk-25-jre-headless
+CMD ["java", "-XX:UseAVX=2", "-jar", "app.jar"]
+# {must_not_match}
+FROM eclipse-temurin:21.0.13_9-jdk-alpine
+ENV JDK_JAVA_OPTIONS="-Xmx1g -XX:UseAVX=0"
+# {must_not_match}
+FROM amazoncorretto:21.0.12-al2023 AS runtime
+ENTRYPOINT ["java", "-XX:-UseBASE64Intrinsics", "-jar", "app.jar"]
+
+# Options that do not disable the vulnerable code
+FROM debian:trixie
+ENV JAVA_TOOL_OPTIONS="-XX:+UseBASE64Intrinsics -XX:UseAVX=3"
+# {must_match}
+RUN apt-get install -y openjdk-21-jdk
+# Mitigation in a previous stage does not apply to the next stage
+FROM debian:trixie AS mitigated
+ENV JAVA_TOOL_OPTIONS="-XX:-UseBASE64Intrinsics"
+# {must_match}
+FROM eclipse-temurin:21.0.13_9-jdk-alpine

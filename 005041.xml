@@ -1,0 +1,30 @@
+<project>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>com.google.cloud.tools</groupId>
+        <artifactId>jib-maven-plugin</artifactId>
+        <configuration>
+          <!-- {must_match} -->
+          <from>
+            <image>eclipse-temurin:21.0.2_13-jre</image>
+          </from>
+          <!-- {must_not_match} -->
+          <to>
+            <image>registry.example.com/my-app:17.0.2</image>
+          </to>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>com.google.cloud.tools</groupId>
+        <artifactId>jib-maven-plugin</artifactId>
+        <configuration>
+          <!-- {must_not_match} -->
+          <from>
+            <image>container-registry.oracle.com/java/jdk:21.0.13.1</image>
+          </from>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

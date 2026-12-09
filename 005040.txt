@@ -1,0 +1,79 @@
+# .sdkmanrc
+# {must_match}
+java=21.0.2-tem
+# {must_match}
+java = 17.0.21-amzn
+# {must_match}
+java=17.0.6-tem
+# {must_not_match}
+java=8.0.472-tem
+# {must_not_match}
+java=11.0.25-tem
+# {must_match}
+java=21.0.13-tem
+# {must_not_match}
+java=21.0.13.1-oracle
+# {must_not_match}
+java=21.0.14-tem
+# {must_not_match}
+maven=3.9.9
+
+# .tool-versions
+# {must_match}
+java temurin-21.0.2+13.0.LTS
+# {must_match}
+java corretto-21.0.13.0.11
+# {must_not_match}
+java corretto-21.0.13.1.2
+# {must_match}
+java openjdk-17.0.12
+# {must_not_match}
+java openjdk-17.0.2
+# {must_not_match}
+java temurin-21.0.14+7.0.LTS
+# {must_not_match}
+nodejs 21.0.0
+
+# .java-version
+# {must_match}
+21.0.2
+# {must_match}
+temurin64-17.0.10
+# {must_match}
+25.0.5
+# {must_not_match}
+1.8.0_472
+# {must_not_match}
+21.0.13.1
+# {must_not_match}
+21
+
+# Jenkinsfile
+pipeline {
+    agent {
+        docker {
+            // {must_match}
+            image 'eclipse-temurin:21.0.2_13-jdk'
+        }
+    }
+    stages {
+        stage('Build') {
+            steps {
+                script {
+                    // {must_match}
+                    docker.image("amazoncorretto:17.0.10").inside {
+                        sh 'mvn -B package'
+                    }
+                    // {must_not_match}
+                    docker.image("container-registry.oracle.com/java/jdk:21.0.13.1").inside {
+                        sh 'mvn -B package'
+                    }
+                    // {must_not_match}
+                    docker.image("eclipse-temurin:21-jdk").inside {
+                        sh 'mvn -B package'
+                    }
+                }
+            }
+        }
+    }
+}
